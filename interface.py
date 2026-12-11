@@ -1,6 +1,5 @@
 import tkinter as tk
-from tkinter import messagebox, ttk
-from tkinter import simpledialog
+from tkinter import messagebox, ttk, simpledialog
 
 from aircraft import Aircraft, LoadAircraft, LoadInitialPositions
 from airline import Airline, PlotFlights, PlotComparisonFlights, PlotAircraftRoute, generar_pdf_plan_avion
@@ -20,9 +19,20 @@ VERDE_OSCURO = "#2E8B57"
 VERDE_LIMA_CLARO = "#E6F9E6"
 GRIS_CLARO = "#F0F0F0"
 
+
 def mostrar_vuelos():
-    tabla["columns"] = ("ID", "Salida", "Llegada", "Origen", "Destino", "Pasajeros", "Algoritmo A", "Algoritmo B", "Algoritmo C",
-        "Retraso")
+    tabla["columns"] = (
+        "ID",
+        "Salida",
+        "Llegada",
+        "Origen",
+        "Destino",
+        "Pasajeros",
+        "Algoritmo A",
+        "Algoritmo B",
+        "Algoritmo C",
+        "Retraso",
+    )
     for col in tabla["columns"]:
         tabla.heading(col, text=col)
         tabla.column(col, anchor="center")
@@ -35,8 +45,23 @@ def mostrar_vuelos():
         avion_b = vuelo.assigned_aircraft_b if vuelo.assigned_aircraft_b else "Sin asignar"
         avion_c = vuelo.assigned_aircraft_c if vuelo.assigned_aircraft_c else "Sin asignar"
         retraso_str = f"+{vuelo.delay_minutes} min" if getattr(vuelo, "delay_minutes", 0) > 0 else "0 min"
-        tabla.insert("", "end", values=(vuelo.id, vuelo.departure_time, vuelo.arrival_time, vuelo.departure_airport, vuelo.arrival_airport, vuelo.passengers, avion_a, avion_b, avion_c,
-                retraso_str))
+        tabla.insert(
+            "",
+            "end",
+            values=(
+                vuelo.id,
+                vuelo.departure_time,
+                vuelo.arrival_time,
+                vuelo.departure_airport,
+                vuelo.arrival_airport,
+                vuelo.passengers,
+                avion_a,
+                avion_b,
+                avion_c,
+                retraso_str,
+            ),
+        )
+
 
 def mostrar_aviones():
     tabla["columns"] = ("Matricula", "Modelo", "Capacidad", "Ubicación")
@@ -51,6 +76,7 @@ def mostrar_aviones():
         ubicacion = avion.location if avion.location else "None"
         tabla.insert("", "end", values=(avion.callsign, avion.type, avion.capacity, ubicacion))
 
+
 def actualizar_tabla_aeropuertos():
     tabla["columns"] = ("ICAO", "Latitude", "Longitude")
     for col in tabla["columns"]:
@@ -62,6 +88,7 @@ def actualizar_tabla_aeropuertos():
 
     for a in aerolinea.airports:
         tabla.insert("", "end", values=(a.icao, a.latitude, a.longitude))
+
 
 def reiniciar_asignaciones():
     for vuelo in aerolinea.operations:
@@ -101,17 +128,21 @@ def ventana_anadir_avion():
         loc = c_location.get().strip().upper()
 
         if c != "" and t != "" and cap.isdigit() and loc != "":
-
             existe_aeropuerto = any(a.icao == loc for a in aerolinea.airports)
 
             if not existe_aeropuerto:
-                lat = simpledialog.askfloat("Nuevo Aeropuerto",
-                                            f"El aeropuerto {loc} no existe.\nIntroduce su Latitud (ej. 41.2974):",
-                                            parent=v)
+                lat = simpledialog.askfloat(
+                    "Nuevo Aeropuerto",
+                    f"El aeropuerto {loc} no existe.\nIntroduce su Latitud (ej. 41.2974):",
+                    parent=v,
+                )
                 if lat is None:
                     return
-                lon = simpledialog.askfloat("Nuevo Aeropuerto", f"Introduce la Longitud de {loc} (ej. 2.0833):",
-                                            parent=v)
+                lon = simpledialog.askfloat(
+                    "Nuevo Aeropuerto",
+                    f"Introduce la Longitud de {loc} (ej. 2.0833):",
+                    parent=v,
+                )
                 if lon is None:
                     return
 
@@ -126,6 +157,7 @@ def ventana_anadir_avion():
             messagebox.showerror("Error", "Datos no válidos.")
 
     tk.Button(v, text="Guardar", command=guardar, bg=VERDE_CLARO, width=12).pack(pady=10)
+
 
 def ventana_eliminar_avion():
     v = tk.Toplevel(root)
@@ -152,6 +184,7 @@ def ventana_eliminar_avion():
             messagebox.showerror("Error", "No encontrado.")
 
     tk.Button(v, text="Borrar", command=borrar, bg=VERDE_CLARO, width=12).pack(pady=10)
+
 
 def ventana_anadir_vuelo():
     v = tk.Toplevel(root)
@@ -200,6 +233,7 @@ def ventana_anadir_vuelo():
 
     tk.Button(v, text="Guardar", command=guardar, bg=VERDE_CLARO, width=12).pack(pady=10)
 
+
 def ventana_eliminar_vuelo():
     v = tk.Toplevel(root)
     v.title("Eliminar Vuelo")
@@ -226,6 +260,7 @@ def ventana_eliminar_vuelo():
 
     tk.Button(v, text="Borrar", command=borrar, bg=VERDE_CLARO, width=12).pack(pady=10)
 
+
 def ventana_anadir_aeropuerto():
     v = tk.Toplevel(root)
     v.title("Añadir Aeropuerto")
@@ -242,7 +277,6 @@ def ventana_anadir_aeropuerto():
     tk.Label(v, text="Longitud:", bg=VERDE_LIMA_CLARO).pack(pady=2)
     c_lon = tk.Entry(v)
     c_lon.pack(pady=2)
-
 
     def guardar():
         icao = c_icao.get().strip().upper()
@@ -263,52 +297,55 @@ def ventana_anadir_aeropuerto():
 
     tk.Button(v, text="Guardar", command=guardar, bg=VERDE_CLARO, width=12).pack(pady=10)
 
+
 def eliminar_aeropuerto():
     seleccion = tabla.selection()
     if not seleccion:
         messagebox.showerror("Error", "Selecciona un aeropuerto.")
         return
     item = tabla.item(seleccion)
-    icao_a_borrar = item['values'][0]
+    icao_a_borrar = item["values"][0]
     aerolinea.airports = [a for a in aerolinea.airports if a.icao != icao_a_borrar]
     guardar_aeropuertos()
     actualizar_tabla_aeropuertos()
     messagebox.showinfo("OK", "Aeropuerto eliminado.")
 
+
 def guardar_aeropuertos():
     if not aerolinea.airports:
         return
-    f = open("Airports.txt", "w")
-    f.write("ICAO LATITUDE LONGITUDE\n")
-    for a in aerolinea.airports:
-        f.write(f"{a.icao} {a.latitude} {a.longitude}\n")
-    f.close()
+    with open("Airports.txt", "w", encoding="utf-8") as f:
+        f.write("ICAO LATITUDE LONGITUDE\n")
+        for a in aerolinea.airports:
+            f.write(f"{a.icao} {a.latitude} {a.longitude}\n")
+
 
 def guardar_en_archivos():
     if not aerolinea.fleet:
         return
-    f1 = open("Aircrafts.txt", "w")
-    f1.write("CALLSIGN AC-TYPE SEATS LOCATION\n")
-    for a in aerolinea.fleet:
-        loc = a.location if a.location else "None"
-        f1.write(f"{a.callsign} {a.type} {a.capacity} {loc}\n")
-    f1.close()
+    with open("Aircrafts.txt", "w", encoding="utf-8") as f1:
+        f1.write("CALLSIGN AC-TYPE SEATS LOCATION\n")
+        for a in aerolinea.fleet:
+            loc = a.location if a.location else "None"
+            f1.write(f"{a.callsign} {a.type} {a.capacity} {loc}\n")
 
     for archivo_pos in ["AircraftInitialPositions_A.txt", "AircraftInitialPositions_B.txt"]:
-        with open(archivo_pos, "w") as f_pos:
+        with open(archivo_pos, "w", encoding="utf-8") as f_pos:
             f_pos.write("CALLSIGN AIRPORT\n")
             for a in aerolinea.fleet:
-                if a.location:  # Solo guarda los que tengan ubicación asignada
+                if a.location:
                     f_pos.write(f"{a.callsign} {a.location}\n")
 
-    f2 = open("Operations.txt", "w")
-    f2.write("ID TIMD TIMA DEPT ARRV PASS\n")
-    for v in aerolinea.operations:
-        f2.write(f"{v.id} {v.departure_time} {v.arrival_time} {v.departure_airport} {v.arrival_airport} {v.passengers}\n")
-    f2.close()
+    with open("Operations.txt", "w", encoding="utf-8") as f2:
+        f2.write("ID TIMD TIMA DEPT ARRV PASS\n")
+        for v in aerolinea.operations:
+            f2.write(
+                f"{v.id} {v.departure_time} {v.arrival_time} {v.departure_airport} {v.arrival_airport} {v.passengers}\n"
+            )
 
     guardar_aeropuertos()
     messagebox.showinfo("OK", "¡Datos guardados correctamente en los archivos!")
+
 
 def ejecutar_algoritmo_a():
     LoadInitialPositions("AircraftInitialPositions_A.txt", aerolinea.fleet)
@@ -316,11 +353,13 @@ def ejecutar_algoritmo_a():
     mostrar_vuelos()
     messagebox.showinfo("Algoritmo A", "Ejecutado con éxito.")
 
+
 def ejecutar_algoritmo_b():
     LoadInitialPositions("AircraftInitialPositions_B.txt", aerolinea.fleet)
     aerolinea.ejecutar_algoritmo_b()
     mostrar_vuelos()
     messagebox.showinfo("Algoritmo B", "Ejecutado con éxito.")
+
 
 def ejecutar_algoritmo_c():
     LoadInitialPositions("AircraftInitialPositions_A.txt", aerolinea.fleet)
@@ -332,6 +371,7 @@ def ejecutar_algoritmo_c():
         "Algoritmo C",
         f"Ejecutado con éxito.\nVuelos asignados: {asignados}\nVuelos sin asignar: {no_asignados}{extra}",
     )
+
 
 def mostrar_beneficios():
     try:
@@ -405,19 +445,24 @@ def ventana_generar_pdf():
 
     tk.Button(v, text="Generar PDF", command=crear_pdf, bg=VERDE_CLARO, width=15).pack(pady=14)
 
+
 def generar_fin_dia_a():
-    aerolinea.guardar_posiciones_fin_dia("AircraftInitialPositions_NextDay_A.txt", algoritmo='A')
+    aerolinea.guardar_posiciones_fin_dia("AircraftInitialPositions_NextDay_A.txt", algoritmo="A")
     messagebox.showinfo("Fin de Día", "Guardado: AircraftInitialPositions_NextDay_A.txt")
 
+
 def generar_fin_dia_b():
-    aerolinea.guardar_posiciones_fin_dia("AircraftInitialPositions_NextDay_B.txt", algoritmo='B')
+    aerolinea.guardar_posiciones_fin_dia("AircraftInitialPositions_NextDay_B.txt", algoritmo="B")
     messagebox.showinfo("Fin de Día", "Guardado: AircraftInitialPositions_NextDay_B.txt")
+
 
 def abrir_grafico_v1():
     PlotFlights(aerolinea)
 
+
 def abrir_grafico_comparativo():
     PlotComparisonFlights(aerolinea)
+
 
 def abrir_grafico_ruta():
     v = tk.Toplevel(root)
@@ -440,11 +485,10 @@ def abrir_grafico_ruta():
 
 
 root = tk.Tk()
-root.title("Airline Management System - Version 2")
+root.title("Airline Management System - Version 3")
 root.geometry("1000x620")
 root.configure(bg=VERDE_LIMA_CLARO)
 
-# Estilos de la tabla
 estilo = ttk.Style()
 estilo.theme_use("clam")
 estilo.configure("Treeview", background=GRIS_CLARO, fieldbackground=GRIS_CLARO, foreground="black", font=("Arial", 10))
@@ -486,9 +530,9 @@ mb_algoritmos = tk.Menubutton(f_sidebar, text="Algoritmos ▾", bg=VERDE_OSCURO,
 menu_algoritmos = tk.Menu(mb_algoritmos, tearoff=0, bg=VERDE_CLARO, activebackground="#76D7C4")
 menu_algoritmos.add_command(label="Ejecutar Algoritmo A", command=ejecutar_algoritmo_a)
 menu_algoritmos.add_command(label="Ejecutar Algoritmo B", command=ejecutar_algoritmo_b)
+menu_algoritmos.add_command(label="Ejecutar Algoritmo C", command=ejecutar_algoritmo_c)
 mb_algoritmos.config(menu=menu_algoritmos)
 mb_algoritmos.pack(pady=6)
-menu_algoritmos.add_command(label="Ejecutar Algoritmo C", command=ejecutar_algoritmo_c)
 
 # Menú Fin de Día
 mb_findia = tk.Menubutton(f_sidebar, text="Fin de Día ▾", bg=VERDE_OSCURO, fg="white", width=16, relief="raised")
@@ -517,6 +561,26 @@ tk.Button(
     width=16,
 ).pack(pady=10)
 
+# Botón de beneficios
+tk.Button(
+    f_sidebar,
+    text="Ver Beneficios",
+    command=mostrar_beneficios,
+    bg=VERDE_OSCURO,
+    fg="white",
+    width=16,
+).pack(pady=6)
+
+# Botón PDF
+tk.Button(
+    f_sidebar,
+    text="Generar PDF Avión",
+    command=ventana_generar_pdf,
+    bg=VERDE_OSCURO,
+    fg="white",
+    width=16,
+).pack(pady=6)
+
 # Tabla a la derecha
 f_tabla = tk.Frame(root, bg=VERDE_LIMA_CLARO)
 f_tabla.pack(side="right", fill="both", expand=True, padx=10, pady=10)
@@ -537,33 +601,6 @@ scroll_x.config(command=tabla.xview)
 scroll_y.pack(side="right", fill="y")
 scroll_x.pack(side="bottom", fill="x")
 tabla.pack(side="left", fill="both", expand=True)
-
-# Botón de beneficios
-tk.Button(
-    f_sidebar,
-    text="Ver Beneficios",
-    command=mostrar_beneficios,
-    bg=VERDE_OSCURO,
-    fg="white",
-    width=16,
-).pack(pady=6)
-
-#Botón PDF
-tk.Button(
-    f_sidebar,
-    text="Generar PDF Avión",
-    command=ventana_generar_pdf,
-    bg=VERDE_OSCURO,
-    fg="white",
-    width=16,
-).pack(pady=6)
-
-
-mostrar_vuelos()
-root.mainloop()
-
-
-tabla.pack(side="right", fill="both", expand=True, padx=10, pady=10)
 
 mostrar_vuelos()
 root.mainloop()

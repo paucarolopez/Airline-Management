@@ -1,7 +1,17 @@
 class Flight:
-    def __init__(self, id, departure_airport, arrival_airport, departure_time, arrival_time, passengers,
-                 assigned_aircraft=None, assigned_aircraft_b=None, assigned_aircraft_c=None,
-        delay_minutes=0):
+    def __init__(
+        self,
+        id,
+        departure_airport,
+        arrival_airport,
+        departure_time,
+        arrival_time,
+        passengers,
+        assigned_aircraft=None,
+        assigned_aircraft_b=None,
+        assigned_aircraft_c=None,
+        delay_minutes=0,
+    ):
         self.id = str(id).strip()
         self.departure_airport = departure_airport.strip().upper()
         self.arrival_airport = arrival_airport.strip().upper()
@@ -16,8 +26,9 @@ class Flight:
 
 def HoraSalidaEfectiva(flight):
     """Devuelve la hora de salida con el retraso aplicado en formato 'HH:MM'."""
-    dep_min = TimeToMinutes(flight.departure_time) + flight.delay_minutes
+    dep_min = TimeToMinutes(flight.departure_time) + (getattr(flight, "delay_minutes", 0) or 0)
     return MinutesToTime(dep_min)
+
 
 def TimeToMinutes(time_str):
     """Convierte una cadena de hora formato 'HH:MM' a minutos totales desde las 00:00."""
@@ -26,6 +37,7 @@ def TimeToMinutes(time_str):
         return int(parts[0]) * 60 + int(parts[1])
     except (ValueError, IndexError):
         return 0
+
 
 def MinutesToTime(total_minutes):
     """Convierte minutos desde las 00:00 a formato 'HH:MM'."""
@@ -38,26 +50,28 @@ def MinutesToTime(total_minutes):
 def FlightDurationMinutes(flight, use_delayed_departure=False):
     """Calcula la duración del vuelo en minutos."""
     if use_delayed_departure:
-        dep_str = getattr(flight, "effective_departure_time", None) or flight.departure_time
+        retraso = getattr(flight, "delay_minutes", 0) or 0
+        dep = TimeToMinutes(flight.departure_time) + retraso
     else:
-        dep_str = flight.departure_time
-    dep = TimeToMinutes(dep_str)
+        dep = TimeToMinutes(flight.departure_time)
     arr = TimeToMinutes(flight.arrival_time)
-    if arr < dep:  # Cruza medianoche
+    if arr < dep:
         arr += 24 * 60
     return max(0, arr - dep)
 
+
 def PrintFlight(flight):
     print(
-        f"Flight ID: {flight.id}, From: {flight.departure_airport} to {flight.arrival_airport}, Dep: {flight.departure_time}, Arr: {flight.arrival_time}, Pax: {flight.passengers}")
+        f"Flight ID: {flight.id}, From: {flight.departure_airport} to {flight.arrival_airport}, "
+        f"Dep: {flight.departure_time}, Arr: {flight.arrival_time}, Pax: {flight.passengers}"
+    )
 
 
 def LoadFlights(filename):
     flights = []
     try:
-        f = open(filename, 'r')
-        lines = f.readlines()
-        f.close()
+        with open(filename, "r", encoding="utf-8") as f:
+            lines = f.readlines()
 
         for line in lines[1:]:
             parts = line.strip().split()
@@ -69,9 +83,23 @@ def LoadFlights(filename):
                 arrival_airport = parts[4]
                 passengers = parts[5]
 
-                flight_obj = Flight(flight_id, departure_airport, arrival_airport, departure_time, arrival_time,
-                                    passengers)
+                flight_obj = Flight(
+                    flight_id,
+                    departure_airport,
+                    arrival_airport,
+                    departure_time,
+                    arrival_time,
+                    passengers,
+                )
                 flights.append(flight_obj)
     except FileNotFoundError:
         print(f"No se encontró el archivo {filename}")
     return flights
+
+
+if __name__ == "__main__":
+    print("--- Probando módulo Flight ---")
+    vuelos_prueba = LoadFlights("Operations.txt")
+    print(f"Vuelos cargados: {len(vuelos_prueba)}")
+    if vuelos_prueba:
+        PrintFlight(vuelos_prueba[0])
